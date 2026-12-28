@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="120" viewBox="0 0 220 60" shape-rendering="crispEdges">
+  <title>Pixel desk with a plant, a computer, and a receipt printer</title>
+  <style>
+    svg {
+      --paper: #f4f5f2;
+      --rim: #d4d9d3;
+      --shade: #e5e9e3;
+      --ink: #272e2a;
+      --case: #c5cbc4;
+      --side: #818c82;
+      --glint: #fbfcf9;
+      --screen: #151d18;
+      --leaf: #4b8b5b;
+      --light: #9ddca2;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --paper: #212623;
+        --rim: #444e46;
+        --shade: #303833;
+        --ink: #101612;
+        --case: #a3aea4;
+        --side: #657268;
+        --glint: #e3eae2;
+      }
+    }
+  </style>
+
+  <!-- Workbench and cast shadows -->
+  <path d="M4 0h212v2h2v2h2v52h-2v2h-2v2H4v-2H2v-2H0V4h2V2h2z" fill="var(--rim)"/>
+  <path d="M4 1h212v2h2v2h1v50h-1v2h-2v2H4v-2H2v-2H1V5h1V3h2z" fill="var(--paper)"/>
+  <path d="M33 49h25v3H33zm43 0h102v3H76zm109 0h6v3h-6z" fill="var(--shade)"/>
+  <path d="M18 52h184v1H18zM18 57h184v1H18zM9 10h7v1H9zm0 3h3v1H9zm195 0h7v1h-7zm4-3h3v1h-3z" fill="var(--rim)"/>
+  <path d="M113 38h2v7h35v2h-37zM58 48h15v1H58zm119 0h6v1h-6z" fill="var(--side)"/>
+
+  <!-- Pot with trailing leaves -->
+  <path d="M41 20h5v1h4v2h3v4h-5v-2h-5v-2h-2zm12 7h3v-6h2v-3h3v-2h4v4h-2v4h-3v4h-4v7h-2v-4h-5v-2h-4v-2h6v2h2z" fill="var(--leaf)"/>
+  <path d="M44 21h3v1h2v1h-3v-1h-2zm15 0h2v-2h2v-1h1v2h-2v2h-3zm-4 7h1v5h-1z" fill="var(--light)"/>
+  <path d="M43 34h22v6h-2v5h-2v5H47v-5h-2v-5h-2z" fill="var(--ink)"/>
+  <path d="M45 36h18v3H45zm2 4h14v5h-2v3h-10v-3h-2z" fill="var(--case)"/>
+  <path d="M48 41h2v5h-1v-2h-1zm-2-5h14v1H46z" fill="var(--glint)"/>
+  <path d="M58 40h3v5h-2v3h-3v-2h2z" fill="var(--side)"/>
+
+  <!-- CRT monitor, stand, and keyboard -->
+  <path d="M81 10h45v2h3v3h2v19h-2v3h-4v2h-15v4h7v3H91v-3h8v-4H81v-2h-3v-3h-2V15h2v-3h3z" fill="var(--ink)"/>
+  <path d="M81 12h44v2h3v2h1v17h-2v3h-4v1H82v-2h-3v-2h-1V16h2v-3h1zm20 27h7v5h7v1H93v-1h8z" fill="var(--case)"/>
+  <path d="M124 15h4v16h-1v3h-3v2h-6v-2h4v-3h2zM105 39h3v5h-3z" fill="var(--side)"/>
+  <path d="M82 14h40v1H82zm0 1h1v3h-1zm1 18h36v1H83z" fill="var(--glint)"/>
+  <path d="M86 16h31v1h3v2h1v10h-1v2h-3v1H86v-1h-3v-2h-1V19h1v-2h3z" fill="var(--screen)"/>
+  <path d="M87 20h3v1h1v1h1v2h-1v1h-1v1h-3v-1h2v-1h1v-2h-1v-1h-2zm8 5h6v1h-6zm16-6h4v1h2v1h-2v-1h-4z" fill="var(--light)"/>
+  <path d="M112 35h2v1h-2z" fill="var(--leaf)"/>
+  <path d="M81 46h45v2h3v4H77v-3h2v-2h2z" fill="var(--ink)"/>
+  <path d="M82 47h43v2h2v1H79v-1h3z" fill="var(--case)"/>
+  <path d="M85 47h4v1h-4zm6 0h4v1h-4zm6 0h4v1h-4zm6 0h4v1h-4zm6 0h4v1h-4zm6 0h4v1h-4zm-23 2h21v1H92zm28 0h4v1h-4z" fill="var(--side)"/>
+
+  <!-- Printer and fed receipt -->
+  <path d="M148 30h25v2h4v3h2v12h-2v3h-33v-2h-2V36h2v-4h4z" fill="var(--ink)"/>
+  <path d="M149 32h23v2h4v2h2v10h-2v2h-31v-2h-1v-9h2v-3h3z" fill="var(--case)"/>
+  <path d="M145 43h31v3h-2v1h-29zm30-7h2v7h-2z" fill="var(--side)"/>
+  <path d="M148 34h24v1h-24zm-2 5h28v1h-28z" fill="var(--glint)"/>
+  <path d="M152 28h16v4h1v4h-18v-4h1z" fill="var(--ink)"/>
+  <path d="M153 21h2v1h2v-1h2v1h2v-1h2v1h2v-1h2v13h-14z" fill="var(--glint)"/>
+  <path d="M155 24h10v1h-10zm0 3h6v1h-6zm0 3h4v1h-4zm7 0h3v1h-3z" fill="var(--side)"/>
+  <path d="M169 41h4v1h-4z" fill="var(--leaf)"/>
+</svg>

@@ -1,0 +1,50 @@
+name: Refresh profile
+
+on:
+  schedule:
+    - cron: "23 1 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: profile-refresh
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  refresh:
+    if: github.repository == 'wycoding/wycoding' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify refresh logic
+        run: python3 -B -m unittest discover -s scripts
+      - name: Refresh public data
+        run: python3 -B scripts/refresh_profile.py
+      - name: Commit changed sections
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- README.md; then
+            git log -1 --format="README unchanged at %h."
+            exit 0
+          fi
+          gh api graphql \
+            -f query='
+              mutation($repository: String!, $head: GitObjectID!, $readme: Base64String!) {
+                createCommitOnBranch(input: {
+                  branch: {repositoryNameWithOwner: $repository, branchName: "main"}
+                  expectedHeadOid: $head
+                  message: {headline: "docs(profile): 刷新主页公开动态"}
+                  fileChanges: {additions: [{path: "README.md", contents: $readme}]}
+                }) {commit {url}}
+              }' \
+            -f repository="$GITHUB_REPOSITORY" \
+            -f head="$(git rev-parse HEAD)" \
+            -f readme="$(base64 -w 0 README.md)" \
+            --jq '.data.createCommitOnBranch.commit.url'
