@@ -1,13 +1,14 @@
-"""Refresh the two generated sections using anonymous GitHub REST requests."""
+"""Refresh the two generated sections from public GitHub REST endpoints."""
 
-import json
 from datetime import datetime, timedelta, timezone
+import json
+import os
 from pathlib import Path
 import re
 from string import punctuation
 import sys
 import unicodedata
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
@@ -34,6 +35,18 @@ def github(path, **params):
     if params:
         url += f"?{urlencode(params)}"
     request = Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "wycoding-profile"})
+    try:
+        with urlopen(request, timeout=15) as response:
+            return json.load(response)
+    except HTTPError as error:
+        token = os.environ.get("PROFILE_PUBLIC_READ_TOKEN")
+        limited = error.code == 429 or (error.code == 403 and error.headers.get("X-RateLimit-Remaining") == "0")
+        if not token or not limited:
+            raise
+        error.close()
+        # The job token only has access to the public profile repository.
+        # Never forward its Authorization header if an endpoint redirects.
+        request.add_unredirected_header("Authorization", f"Bearer {token}")
     with urlopen(request, timeout=15) as response:
         return json.load(response)
 
@@ -86,6 +99,8 @@ def contributions():
         if not repo_url or type(number) is not int or number < 1:
             raise ValueError("GitHub returned an invalid PR reference")
         repo = repo_url[1]
+        if repo.split("/")[0].lower() == USERNAME:
+            raise ValueError("GitHub returned a PR from an owned repository")
         pr = github(f"repos/{repo}/pulls/{number}")
         base = pr["base"]["repo"]
         merged = pr["merged_at"]

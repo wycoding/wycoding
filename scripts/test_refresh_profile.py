@@ -1,14 +1,36 @@
 import html
+from io import BytesIO
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 
 import refresh_profile as profile
 
 
 class ProfileRefreshTests(unittest.TestCase):
+    def test_public_fetch_only_uses_job_token_after_rate_limiting(self):
+        request_headers = []
+
+        def open_public(request, timeout):
+            request_headers.append(request.get_header("Authorization"))
+            if len(request_headers) == 1:
+                raise HTTPError(request.full_url, 403, "limited", {"X-RateLimit-Remaining": "0"}, BytesIO())
+            return BytesIO(b'{"private": false}')
+
+        with patch.dict(profile.os.environ, {"PROFILE_PUBLIC_READ_TOKEN": "test-token"}), \
+                patch.object(profile, "urlopen", side_effect=open_public):
+            self.assertEqual(profile.github("repos/example/tools"), {"private": False})
+        self.assertEqual(request_headers, [None, "Bearer test-token"])
+
+        forbidden = HTTPError("https://api.github.com/repos/example/tools", 403, "forbidden", {}, BytesIO())
+        with patch.dict(profile.os.environ, {"PROFILE_PUBLIC_READ_TOKEN": "test-token"}), \
+                patch.object(profile, "urlopen", side_effect=forbidden) as urlopen:
+            with self.assertRaises(HTTPError):
+                profile.github("repos/example/tools")
+            urlopen.assert_called_once()
+
     def test_markdown_label_cannot_add_markup_or_markers(self):
         title = 'Fix [anchors](javascript:alert(1)) <img src="x">\n<!-- contributions:end -->\t@owner'
         safe = profile.markdown_text(title)
