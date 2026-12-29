@@ -1,4 +1,4 @@
-name: Refresh profile
+name: Refresh discoveries
 
 on:
   schedule:
@@ -27,7 +27,7 @@ jobs:
           persist-credentials: false
       - name: Verify refresh logic
         run: python3 -B -m unittest discover -s scripts
-      - name: Refresh public data
+      - name: Refresh discoveries
         env:
           PROFILE_PUBLIC_READ_TOKEN: ${{ github.token }}
         run: python3 -B scripts/refresh_profile.py
@@ -48,7 +48,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Commit changed sections
+      - name: Commit changed discoveries
         env:
           GH_TOKEN: ${{ github.token }}
           README_BASE64: ${{ needs.refresh.outputs.readme }}
@@ -60,7 +60,7 @@ jobs:
                 createCommitOnBranch(input: {
                   branch: {repositoryNameWithOwner: $repository, branchName: "main"}
                   expectedHeadOid: $head
-                  message: {headline: "docs(profile): 刷新主页公开动态"}
+                  message: {headline: "docs(profile): 更新开源发现"}
                   fileChanges: {additions: [{path: "README.md", contents: $readme}]}
                 }) {commit {url}}
               }' \

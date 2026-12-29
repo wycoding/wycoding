@@ -1,4 +1,4 @@
-import html
+from datetime import datetime
 from io import BytesIO
 from pathlib import Path
 import tempfile
@@ -11,18 +11,18 @@ import refresh_profile as profile
 
 class ProfileRefreshTests(unittest.TestCase):
     def test_public_fetch_only_uses_job_token_after_rate_limiting(self):
-        request_headers = []
+        headers = []
 
         def open_public(request, timeout):
-            request_headers.append(request.get_header("Authorization"))
-            if len(request_headers) == 1:
+            headers.append(request.get_header("Authorization"))
+            if len(headers) == 1:
                 raise HTTPError(request.full_url, 403, "limited", {"X-RateLimit-Remaining": "0"}, BytesIO())
             return BytesIO(b'{"private": false}')
 
         with patch.dict(profile.os.environ, {"PROFILE_PUBLIC_READ_TOKEN": "test-token"}), \
                 patch.object(profile, "urlopen", side_effect=open_public):
             self.assertEqual(profile.github("repos/example/tools"), {"private": False})
-        self.assertEqual(request_headers, [None, "Bearer test-token"])
+        self.assertEqual(headers, [None, "Bearer test-token"])
 
         forbidden = HTTPError("https://api.github.com/repos/example/tools", 403, "forbidden", {}, BytesIO())
         with patch.dict(profile.os.environ, {"PROFILE_PUBLIC_READ_TOKEN": "test-token"}), \
@@ -31,62 +31,7 @@ class ProfileRefreshTests(unittest.TestCase):
                 profile.github("repos/example/tools")
             urlopen.assert_called_once()
 
-    def test_markdown_label_cannot_add_markup_or_markers(self):
-        title = 'Fix [anchors](javascript:alert(1)) <img src="x">\n<!-- contributions:end -->\t@owner'
-        safe = profile.markdown_text(title)
-        self.assertEqual(html.unescape(safe), " ".join(title.split()))
-        self.assertFalse(set("[]()<>@`\n\t") & set(safe))
-        self.assertNotIn("<!-- contributions:end -->", safe)
-
-    def test_search_collects_all_pages_and_rejects_incomplete_results(self):
-        first = {"total_count": 101, "incomplete_results": False, "items": [{"id": i} for i in range(100)]}
-        last = {"total_count": 101, "incomplete_results": False, "items": [{"id": 100}]}
-        with patch.object(profile, "github", side_effect=[first, last]) as github:
-            self.assertEqual(len(profile.search_contributions("query")), 101)
-            self.assertEqual(github.call_args.kwargs["page"], 2)
-        with patch.object(profile, "github", return_value={**first, "incomplete_results": True}):
-            with self.assertRaises(ValueError):
-                profile.search_contributions("query")
-
-    def test_contributions_sort_by_merge_and_verify_the_top_five(self):
-        items = [
-            {
-                "id": number,
-                "repository_url": f"{profile.API}/repos/example/tools",
-                "number": number,
-                "pull_request": {"merged_at": f"2026-12-{number:02d}T01:00:00Z"},
-            }
-            for number in (2, 3, 6, 1, 5, 4)
-        ]
-
-        def pull(path):
-            number = int(path.rsplit("/", 1)[1])
-            return {
-                "merged": True,
-                "merged_at": f"2026-12-{number:02d}T01:00:00Z",
-                "title": "Fix a link",
-                "user": {"login": "wycoding"},
-                "base": {"repo": {
-                    "full_name": "example/tools", "private": False, "visibility": "public",
-                    "owner": {"login": "example"},
-                }},
-            }
-
-        with patch.object(profile, "search_contributions", return_value=items), \
-                patch.object(profile, "github", side_effect=pull) as github:
-            lines = profile.contributions()
-            self.assertEqual(github.call_count, 5)
-            self.assertEqual([line.split(" · ")[-1] for line in lines], [
-                "2026-12-06", "2026-12-05", "2026-12-04", "2026-12-03", "2026-12-02",
-            ])
-        private = pull("repos/example/tools/pulls/6")
-        private["base"]["repo"]["private"] = True
-        with patch.object(profile, "search_contributions", return_value=items), \
-                patch.object(profile, "github", return_value=private):
-            with self.assertRaisesRegex(ValueError, "public merged PR"):
-                profile.contributions()
-
-    def test_discoveries_order_by_release_publication_date(self):
+    def test_discoveries_use_only_public_repository_and_release_endpoints(self):
         repos = list(profile.PROJECTS)
 
         def github(path):
@@ -102,40 +47,54 @@ class ProfileRefreshTests(unittest.TestCase):
                 "license": {"spdx_id": profile.PROJECTS[repo][0]},
             }
 
-        with patch.object(profile, "github", side_effect=github):
+        with patch.object(profile, "github", side_effect=github) as api:
             lines = profile.discoveries()
         self.assertEqual(len(lines), 3)
         for line, repo in zip(lines, reversed(repos)):
             self.assertIn(f"({profile.GITHUB}/{repo})", line)
-            self.assertIn("/releases/tag/stable%2F1.0)", line)
+            self.assertNotIn("stable/1.0", line)
+        self.assertEqual([call.args[0] for call in api.call_args_list], [
+            path for repo in repos for path in (f"repos/{repo}", f"repos/{repo}/releases/latest")
+        ])
 
-    def test_unchanged_data_does_not_rewrite_readme_and_errors_keep_old_data(self):
-        initial = (
-            "Heading\n<!-- contributions:start -->\n\nold\n\n<!-- contributions:end -->\n"
-            "<!-- discoveries:start -->\n\nold\n\n<!-- discoveries:end -->\n"
-        )
+    def test_only_changed_discoveries_update_the_readme_and_date(self):
+        before = f"# Hey\r\n\r\n## Recently exploring\r\n\r\nA note.\r\n{profile.START}"
+        after = f"{profile.END}\r\n\r\n*Small tools.*"
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "README.md"
-            path.write_text(initial, encoding="utf-8")
-            with patch.object(profile, "contributions", return_value=["- Merged PR"]), \
-                    patch.object(profile, "discoveries", side_effect=URLError("rate limited")):
-                with self.assertRaises(URLError):
-                    profile.refresh(path)
-            self.assertEqual(path.read_text(encoding="utf-8"), initial)
-            with patch.object(profile, "contributions", return_value=["- Merged PR"]), \
-                    patch.object(profile, "discoveries", return_value=["- Stable release"]):
+            path.write_bytes(f"{before}\r\n\r\n- Old list\r\n\r\n*更新于 2026-12-27*\r\n\r\n{after}".encode("utf-8"))
+            with patch.object(profile, "discoveries", return_value=["- New list"]), \
+                    patch.object(profile, "datetime") as clock:
+                clock.now.return_value = datetime(2026, 12, 29, tzinfo=profile.SHANGHAI)
                 profile.refresh(path)
                 updated = path.read_bytes()
                 modified_at = path.stat().st_mtime_ns
+                expected = f"{before}\r\n\r\n- New list\r\n\r\n*更新于 2026-12-29（北京时间）*\r\n\r\n{after}"
+                self.assertEqual(updated, expected.encode("utf-8"))
+
+                clock.now.return_value = datetime(2026, 12, 30, tzinfo=profile.SHANGHAI)
                 profile.refresh(path)
-                self.assertIn(b"- Merged PR", updated)
-                self.assertIn(b"- Stable release", updated)
                 self.assertEqual(path.read_bytes(), updated)
                 self.assertEqual(path.stat().st_mtime_ns, modified_at)
 
-    def test_malformed_section_markers_are_rejected(self):
-        with self.assertRaises(ValueError):
-            profile.replace_section("<!-- discoveries:end --><!-- discoveries:start -->", "discoveries", [])
+    def test_request_failure_keeps_existing_readme(self):
+        initial = f"{profile.START}\n\n- Old list\n\n{profile.END}\n".encode("utf-8")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "README.md"
+            path.write_bytes(initial)
+            with patch.object(profile, "discoveries", side_effect=URLError("rate limited")):
+                with self.assertRaises(URLError):
+                    profile.refresh(path)
+            self.assertEqual(path.read_bytes(), initial)
+
+    def test_malformed_markers_are_rejected_before_fetching(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "README.md"
+            path.write_text(f"{profile.END}\n{profile.START}", encoding="utf-8")
+            with patch.object(profile, "github") as api:
+                with self.assertRaisesRegex(ValueError, "Invalid README discovery markers"):
+                    profile.refresh(path)
+                api.assert_not_called()
 
 
 if __name__ == "__main__":
