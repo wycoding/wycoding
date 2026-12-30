@@ -8,11 +8,11 @@ I build small tools for everyday problems.
 
 <!-- contributions:start -->
 
-- [gdamore/tcell](https://github.com/gdamore/tcell/pull/1273) · fix\(screen\)\: clip PutStr and PutStrStyled at the left edge
-- [reactjs/zh-hans.react.dev](https://github.com/reactjs/zh-hans.react.dev/pull/1986) · docs\: clarify useInsertionEffect cleanup and setup order in Chinese
-- [slidevjs/slidev](https://github.com/slidevjs/slidev/pull/3061) · fix\(parser\)\: omit closing hashes from inferred slide titles
-- [petl-developers/petl](https://github.com/petl-developers/petl/pull/991) · Resolve negative row\-filter field indices against the header
-- [tldr-pages/tldr](https://github.com/tldr-pages/tldr/pull/26439) · kubectl\-logs\: show logs from all pods in a deployment
+- [Molunerfinn/PicGo](https://github.com/Molunerfinn/PicGo/pull/1485) · \:<!-- -->bug\: Fix\(gui\)\: base Select All on visible album photos after searching
+- [ant-design/x](https://github.com/ant-design/x/pull/2119) · fix\(x\-markdown\)\: resolve cross\-section links when a stream ends without a newline
+- [onevcat/Kingfisher](https://github.com/onevcat/Kingfisher/pull/2695) · Fix the waitForCache example and handle disk cache misses
+- [jianchang512/pyvideotrans](https://github.com/jianchang512/pyvideotrans/pull/1687) · fix\(srt\)\: keep blank ASS lines from splitting an SRT cue
+- [react-component/virtual-list](https://github.com/react-component/virtual-list/pull/415) · fix\: pass auto to the scrollTo offset callback when align is omitted
 
 <!-- contributions:end -->
 
