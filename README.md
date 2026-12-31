@@ -8,11 +8,11 @@ I build small tools for everyday problems.
 
 <!-- contributions:start -->
 
-- [Molunerfinn/PicGo](https://github.com/Molunerfinn/PicGo/pull/1485) · \:<!-- -->bug\: Fix\(gui\)\: base Select All on visible album photos after searching
-- [ant-design/x](https://github.com/ant-design/x/pull/2119) · fix\(x\-markdown\)\: resolve cross\-section links when a stream ends without a newline
-- [onevcat/Kingfisher](https://github.com/onevcat/Kingfisher/pull/2695) · Fix the waitForCache example and handle disk cache misses
-- [jianchang512/pyvideotrans](https://github.com/jianchang512/pyvideotrans/pull/1687) · fix\(srt\)\: keep blank ASS lines from splitting an SRT cue
-- [react-component/virtual-list](https://github.com/react-component/virtual-list/pull/415) · fix\: pass auto to the scrollTo offset callback when align is omitted
+- [nissl-lab/npoi](https://github.com/nissl-lab/npoi/pull/2069) · Avoid duplicate shared item indexes in XSSF pivot report filters
+- [petl-developers/petl](https://github.com/petl-developers/petl/pull/1024) · Keep repeated source columns distinct in multiple aggregations
+- [usememos/memos](https://github.com/usememos/memos/pull/6964) · fix\(web\)\: restore scrolling after clearing memo filters in WebKit
+- [progit/progit2-zh](https://github.com/progit/progit2-zh/pull/550) · 补上第 6\.2 节通过推送更新拉取请求的步骤
+- [bootstrap-vue-next/bootstrap-vue-next](https://github.com/bootstrap-vue-next/bootstrap-vue-next/pull/3411) · fix\(BTable\)\: select the correct range on paginated rows
 
 <!-- contributions:end -->
 
