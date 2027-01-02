@@ -8,11 +8,11 @@ I build small tools for everyday problems.
 
 <!-- contributions:start -->
 
-- [ianyh/Amethyst](https://github.com/ianyh/Amethyst/pull/1932) · Clarify how ignore\-menu\-bar affects tiling bounds
-- [jaywcjlove/linux-command](https://github.com/jaywcjlove/linux-command/pull/728) · docs\(lsof\)\: 修正查看已删除但仍打开的文件的示例
-- [facelessuser/coloraide](https://github.com/facelessuser/coloraide/pull/591) · Update the README color conversion and mixing outputs
-- [thephpleague/csv](https://github.com/thephpleague/csv/pull/734) · Fix the Statement import and field count in the getRecords example
-- [noborus/trdsql](https://github.com/noborus/trdsql/pull/382) · Document the extension format for RegisterReaderFunc
+- [tw93/Mole](https://github.com/tw93/Mole/pull/2797) · fix\(analyze\)\: count a hard link shared by Downloads and an old folder once
+- [yuma-m/pychord](https://github.com/yuma-m/pychord/pull/182) · Allow Chord\.components\(\) without arguments in the type overloads
+- [reactjs/zh-hans.react.dev](https://github.com/reactjs/zh-hans.react.dev/pull/1988) · docs\(cn\)\: 补全受控文本框对 onChange 的要求
+- [spencermountain/compromise](https://github.com/spencermountain/compromise/pull/1491) · docs\(dates\)\: replace unavailable date methods with a working format example
+- [brianvoe/gofakeit](https://github.com/brianvoe/gofakeit/pull/522) · Show a valid RFC3339 timestamp in the date lookup example
 
 <!-- contributions:end -->
 
